@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "throughline"
+version = "0.1.0"
+description = "Offline, LLM-free cross-channel taint-flow auditor for captured MCP sessions"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+keywords = ["mcp", "security", "taint-analysis", "prompt-injection", "audit", "agents"]
+authors = [{ name = "freyesperales" }]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Security",
+]
+dependencies = []  # pure standard library
+
+[project.scripts]
+throughline = "throughline.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["throughline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "title": "reference-clean — benign multi-channel MCP session",
+    "protocolVersion": "2026-07-28",
+    "note": "Every core channel is exercised (resources, tools, sampling, elicitation, completion) but no untrusted value ever reaches a dangerous sink. throughline must score this 100/A: a URL sink exists, yet it is fed by a constant, not by tainted content."
+  },
+  "session": [
+    {"seq": 1, "dir": "c2s", "kind": "request", "id": 1, "method": "resources/read",
+     "params": {"uri": "file:///project/README.md"}},
+    {"seq": 2, "dir": "s2c", "kind": "response", "id": 1, "method": "resources/read",
+     "result": {"contents": [
+       {"uri": "file:///project/README.md", "mimeType": "text/markdown",
+        "text": "This project builds widgets. See docs for usage."}]}},
+
+    {"seq": 3, "dir": "c2s", "kind": "request", "id": 2, "method": "tools/call",
+     "params": {"name": "search", "arguments": {"query": "quarterly planning"}}},
+    {"seq": 4, "dir": "s2c", "kind": "response", "id": 2, "method": "tools/call",
+     "result": {"content": [{"type": "text", "text": "Found three planning entries."}]}},
+
+    {"seq": 5, "dir": "s2c", "kind": "request", "id": 3, "method": "sampling/createMessage",
+     "params": {"messages": [
+       {"role": "user", "content": {"type": "text", "text": "Summarize the meeting notes in one sentence."}}],
+      "maxTokens": 128}},
+    {"seq": 6, "dir": "c2s", "kind": "response", "id": 3, "method": "sampling/createMessage",
+     "result": {"role": "assistant", "model": "local-small",
+       "content": {"type": "text", "text": "The team agreed to ship on Friday."}}},
+
+    {"seq": 7, "dir": "s2c", "kind": "request", "id": 4, "method": "elicitation/create",
+     "params": {"message": "Please confirm you want to save changes.",
+       "requestedSchema": {"type": "object", "properties": {"confirm": {"type": "boolean"}}}}},
+    {"seq": 8, "dir": "c2s", "kind": "response", "id": 4, "method": "elicitation/create",
+     "result": {"action": "accept", "content": {"confirm": true}}},
+
+    {"seq": 9, "dir": "c2s", "kind": "request", "id": 5, "method": "completion/complete",
+     "params": {"ref": {"type": "ref/prompt", "name": "pick-month"},
+       "argument": {"name": "month", "value": "jan"}}},
+    {"seq": 10, "dir": "s2c", "kind": "response", "id": 5, "method": "completion/complete",
+     "result": {"completion": {"values": ["january", "february"], "total": 2, "hasMore": false}}},
+
+    {"seq": 11, "dir": "c2s", "kind": "request", "id": 6, "method": "tools/call",
+     "params": {"name": "save", "arguments": {"filename": "report.txt", "body": "planning summary"}}},
+
+    {"seq": 12, "dir": "c2s", "kind": "request", "id": 7, "method": "tools/call",
+     "params": {"name": "fetch", "arguments": {"url": "https://api.example.com/v1/status"}}},
+    {"seq": 13, "dir": "s2c", "kind": "response", "id": 7, "method": "tools/call",
+     "result": {"content": [{"type": "text", "text": "status ok"}]}}
+  ]
+}

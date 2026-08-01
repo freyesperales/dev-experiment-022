@@ -1,0 +1,32 @@
+name: throughline-ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dev deps (pytest only; runtime is pure stdlib)
+        run: python -m pip install pytest
+
+      - name: Run tests
+        run: python -m pytest -q
+
+      - name: Gate — benign capture must pass (exit 0)
+        run: python -m throughline captures/reference_clean.json
+
+      - name: Gate — trojan capture must fail the build (exit non-zero)
+        run: |
+          if python -m throughline captures/trojan_session.json; then
+            echo "::error::trojan capture did not trip the CI gate"
+            exit 1
+          else
+            echo "trojan capture correctly failed the gate"
+          fi
